@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informes por RPA • Central de Monitoramento</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/loading-experience.css">
+  <link rel="icon" href="../shared/icone.svg" />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 12h8m-8 4h8M11 12v7"/></symbol>
+    <symbol id="drive" viewBox="0 0 24 24"><path d="M8 4h8l7 12-4 6H5l-4-6zM8 4l7 12h8M5 22 16 4M9 16h6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m15 5 4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16z"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="nav">
+        <a href="../index.html"><svg><use href="#back"/></svg>Central de Monitoramento</a>
+        <span>DEMONSTRAÇÃO <i></i> SUPERVISÃO</span>
+      </div>
+      <div class="title">
+        <div><h1>Informes por RPA</h1>
+          <p>Coleta manual de resíduos volumosos</p>
+        </div>
+        <div class="stamp"><svg><use href="#file"/></svg>Serviço não executado</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" id="sourcePanel" aria-labelledby="sourceTitle">
+      <div class="head">
+        <div><div class="eyebrow">FONTE DE DADOS</div>
+          <h2 id="sourceTitle">Carregar a Planilha Geral</h2>
+          <p>Escolha um arquivo ou teste a amostra de dezembro com dados fictícios.</p>
+        </div>
+        <button class="quiet" id="cancelChange" hidden>Voltar à revisão</button>
+      </div>
+      <div class="sources">
+        <div class="drop" id="drop">
+          <div class="fileLogo"><svg><use href="#file"/></svg></div>
+          <h3>Excel do computador</h3>
+          <p>Arraste o arquivo .xlsx para cá</p>
+          <button id="pick" class="primary"><svg><use href="#folder"/></svg>Escolher Excel</button>
+          <input type="file" id="fileInput" accept=".xlsx,.xlsm" hidden>
+        </div>
+        <div class="cloud">
+          <div class="cloudTitle"><svg><use href="#drive"/></svg><h3>Demonstração</h3><span id="year"></span></div>
+          <div class="months" id="months" aria-label="Meses disponíveis"></div>
+          <p id="monthNote">Escolha Dezembro e, na próxima tela, selecione 04/12/2026.</p>
+          <button id="getDrive" class="secondary" disabled><svg><use href="#download"/></svg>Carregar seleção</button>
+        </div>
+      </div>
+      <div class="privacy"><svg><use href="#lock"/></svg>O Excel é processado no navegador. Nenhum arquivo local é enviado ao servidor.</div>
+    </section>
+    <section class="steps" id="steps" aria-label="Etapas após a importação">
+      <div><svg><use href="#calendar"/></svg><div><strong>Selecione a data</strong><p>A Central separa as ocorrências por RPA.</p></div></div>
+      <div><svg><use href="#edit"/></svg><div><strong>Revise os informes</strong><p>Confira as O.S., os itens e as justificativas.</p></div></div>
+      <div><svg><use href="#download"/></svg><div><strong>Baixe os arquivos</strong><p>Um Excel por RPA ou os seis juntos em ZIP.</p></div></div>
+    </section>
+    <div hidden class="notice error" id="error" role="alert" tabindex="-1"></div>
+
+    <section id="workspace" hidden>
+      <div class="panel">
+        <div class="sourceLine">
+          <svg><use href="#file"/></svg>
+          <div><strong id="fileLabel"></strong><small id="summary"></small></div>
+          <button class="quiet" id="change">Trocar planilha</button>
+        </div>
+        <div class="controls">
+          <label>Data do informe<select id="date"></select></label>
+          <p id="catalog">Selecione um dia para gerar os informes.</p>
+          <button id="zip" class="primary" disabled><svg><use href="#download"/></svg>Baixar as 6 RPAs em ZIP</button>
+        </div>
+      </div>
+      <div id="importWarning" class="notice" hidden></div>
+      <div id="review" hidden>
+        <div id="tabs" class="tabs" role="group" aria-label="Filtrar por RPA"></div>
+        <div id="advisory" hidden class="notice" aria-live="polite"></div>
+        <section class="panel review">
+          <div class="toolbar">
+            <div><h2 id="reviewTitle">Conferência</h2><small id="totals"></small></div>
+            <div class="tools">
+              <label class="find"><svg><use href="#search"/></svg><input id="filter" type="search" aria-label="Pesquisar linhas" placeholder="O.S., placa ou ocorrência"></label>
+              <select aria-label="Filtrar situação" id="situation">
+                <option value="all">Todas as linhas</option><option value="pending">Pendentes</option>
+                <option value="hint">Conferir</option><option value="changed">Editadas</option>
+              </select>
+              <button class="quiet" id="add"><svg><use href="#plus"/></svg>Nova linha</button>
+            </div>
+          </div>
+          <div id="tables"></div>
+          <div class="foot"><span>Os filtros de busca só mudam a visualização. Ajustes ficam nesta aba até você recarregar ou trocar a planilha.</span>
+            <button id="reset" class="subtle" disabled>Restaurar o dia</button></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer>Central de Monitoramento • Demonstração</footer>
+
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="editForm">
+      <div class="dialogHead">
+        <div><div class="eyebrow" id="editDate"></div><h2 id="editTitle">Editar linha</h2></div>
+        <button class="icon" type="button" aria-label="Fechar" id="closeEdit"><svg><use href="#close"/></svg></button>
+      </div>
+      <div class="body">
+        <div id="hints" class="notice" hidden></div>
+        <div class="fields">
+          <label>RPA<select name="rpa" required><option value="">Selecione</option></select></label>
+          <label>Turno<select name="shift" required><option value="">Selecione</option><option>DIURNO</option><option>NOTURNO</option></select></label>
+          <label>Placa do veículo<input name="plate" required maxlength="40" autocomplete="off"></label>
+          <label>Nº da O.S.<input name="os" required list="osChoices" maxlength="80" autocomplete="off"></label>
+          <div id="orderButtons" class="full" hidden></div>
+          <label class="double">Fiscal do contratante<input name="fiscal" required maxlength="160"></label>
+          <label class="double">Nº dos itens<input name="items" maxlength="1500" placeholder="Ex. 1 ao 4 e 6"></label>
+          <div id="alternate" class="full" hidden></div>
+          <label class="wide">Ocorrência<input name="occurrence" list="choices" required maxlength="600" autocomplete="off"></label>
+          <label>Execução<select name="exec" required><option value="">Definir</option><option>SIM</option><option>NÃO</option></select></label>
+          <label class="full">Observações<textarea name="obs" rows="3" maxlength="6000"></textarea></label>
+        </div>
+        <div id="formError" class="notice error" hidden role="alert"></div>
+        <details id="origin"><summary id="originLabel"></summary><div id="sourceRows"></div></details>
+      </div>
+      <div class="dialogFoot">
+        <button id="remove" class="danger" type="button">Excluir</button>
+        <button id="duplicate" class="quiet" type="button">Duplicar</button>
+        <div class="spacer"></div><button id="cancel" class="subtle" type="button">Cancelar</button>
+        <button class="primary" type="submit">Salvar linha</button>
+      </div>
+    </form>
+  </dialog>
+  <datalist id="choices"></datalist><datalist id="osChoices"></datalist>
+
+  <dialog id="loading" class="loading-overlay" aria-labelledby="loadingTitle">
+    <div class="loading-modal"><div class="loading-shell">
+      <div class="loading-copy">
+        <div class="loading-copy-head"><div class="loading-spinner"></div><div><div class="eyebrow">INFORMES POR RPA</div><h2 id="loadingTitle">Carregando a planilha</h2></div></div>
+        <p id="loadingMessage" aria-live="polite"></p>
+        <div class="loading-progress"><span id="bar"></span></div>
+        <div class="loading-system-note"><span id="loadingHint"></span></div>
+      </div>
+      <aside class="loading-visual"><div class="fileLogo"><svg><use href="#file"/></svg></div></aside>
+    </div></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="../shared/drive-config.js"></script>
+  <script src="../shared/drive-loader.js"></script>
+  <script src="../shared/data-engine.js"></script>
+  <script src="../shared/loading-experience.js"></script>
+  <script src="zip.js"></script>
+  <script src="engine.js"></script>
+  <script src="reader.js"></script>
+  <script src="modelo.js"></script>
+  <script src="excel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
