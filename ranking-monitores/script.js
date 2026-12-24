@@ -94,7 +94,10 @@ async function processRankingBuffer(data,sourceLabel){
   if($("profileYearFilter")) $("profileYearFilter").value=profileYear || "";
   renderAll();
 
-  $("fileInfo").textContent=`${sourceLabel} • ${monthDatasets.length} meses válidos identificados`;
+  const periodCount = monthDatasets.length === 1
+    ? "1 mês válido identificado"
+    : `${monthDatasets.length} meses válidos identificados`;
+  $("fileInfo").textContent = `${sourceLabel} • ${periodCount}`;
   $("dashboardContent").classList.remove("hidden");
   updateLoading("Finalizando dashboard...",100,3);
   rankingLoadingStepIds.forEach(id=>{
