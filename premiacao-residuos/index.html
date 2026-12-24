@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premiação de Resíduos</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../shared/loading-experience.css" />
+  <link rel="icon" href="../shared/icone.svg" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="eyebrow">PREMIAÇÃO DE RESÍDUOS</span>
+      <h1>Apuração Mensal da Premiação</h1>
+      <p>Execução, uso do PLUG e assiduidade calculados a partir da Planilha Geral.</p>
+    </div>
+    <div class="topbar-user-area">
+      <div class="top-actions">
+        <a class="topbar-action-btn" href="../index.html">← Central</a>
+      </div>
+      <div class="header-badge" id="periodBadge">Nenhuma competência processada</div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="period-source-card" id="periodSourceCard">
+      <div class="period-source-copy">
+        <span class="eyebrow dark">PLANILHA GERAL</span>
+        <strong>Competência de exemplo</strong>
+        <small>Escolha Dezembro para apurar os resultados da equipe fictícia.</small>
+      </div>
+
+      <div class="period-source-controls">
+        <div class="period-year-buttons" aria-label="Ano da Planilha Geral">
+          <button class="period-year-btn active" type="button" aria-expanded="true">2026</button>
+        </div>
+
+        <div class="period-source-buttons" id="drivePeriods" aria-label="Competências disponíveis"></div>
+
+        <div class="period-source-actions">
+          <small id="periodSelectionStatus">Nenhum mês selecionado.</small>
+          <button class="primary-btn period-load-btn" id="loadDriveBtn" type="button" disabled>Carregar seleção</button>
+        </div>
+      </div>
+    </section>
+
+    <select id="competenceMonth" class="hidden" aria-hidden="true" tabindex="-1">
+      <option value="12">Dezembro</option>
+    </select>
+
+    <section class="upload-card" id="uploadCard">
+      <div class="upload-icon">⇧</div>
+      <div class="upload-copy">
+        <h2>Carregamento da Planilha Geral</h2>
+        <p>Use a demonstração acima ou carregue um arquivo sem dados pessoais.</p>
+        <small id="sourceStatus">Carregando o modelo de demonstração de premiação...</small>
+      </div>
+      <label class="secondary-btn local-file-btn" for="fileInput">Escolher Excel</label>
+      <input id="fileInput" type="file" accept=".xlsx,.xls" hidden />
+    </section>
+
+    <section class="status-card hidden" id="statusCard">
+      <div>
+        <span class="status-dot"></span>
+        <strong id="fileName">Arquivo carregado</strong>
+        <span id="loadSummary"></span>
+      </div>
+    </section>
+
+    <section class="panel-card module-note">
+      <div class="module-note-icon">✓</div>
+      <div>
+        <span class="eyebrow dark">REGRA DA APURAÇÃO</span>
+        <h3>Checklist ignorado na apuração</h3>
+        <p>A premiação considera execução, PLUG e assiduidade. O Excel inclui a memória de cálculo e a equipe fictícia da demonstração.</p>
+      </div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <section class="filters-card award-controls-card">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow dark">APURAÇÃO</span>
+            <h2>Colaboradores</h2>
+            <p class="section-help">As faltas podem ser ajustadas antes da exportação. Qualquer valor acima de zero zera a premiação, conforme a regra do template.</p>
+          </div>
+          <button class="export-btn" id="exportBtn" type="button">Gerar Excel</button>
+        </div>
+        <div class="filters-grid award-filter-grid">
+          <label>Buscar colaborador
+            <input id="searchInput" type="search" placeholder="Nome ou matrícula" />
+          </label>
+          <label>Função
+            <select id="functionFilter">
+              <option value="">Todas as funções</option>
+              <option value="MOTORISTA">Motoristas</option>
+              <option value="COLETOR">Coletores</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="statusFilter">
+              <option value="">Todos os status</option>
+              <option value="APTO">Aptos</option>
+              <option value="ZERADO">Zerados por falta</option>
+              <option value="SEM PREMIAÇÃO">Sem premiação</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="card-heading">
+          <div>
+            <span class="eyebrow dark">MEMÓRIA DE APURAÇÃO</span>
+            <h3>Resultado por colaborador</h3>
+          </div>
+        </div>
+        <div class="table-wrap award-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Matrícula</th>
+                <th>Funcionário</th>
+                <th>Função</th>
+                <th>Total O.S.</th>
+                <th>O.S. consideradas</th>
+                <th>PLUG</th>
+                <th>Não PLUG justificado</th>
+                <th>PLUG fidelizado</th>
+                <th>Taxa PLUG</th>
+                <th>Faltas</th>
+                <th>Execução</th>
+                <th>PLUG R$</th>
+                <th>Assiduidade</th>
+                <th>A receber</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="awardTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="content-grid two-cols">
+        <article class="panel-card">
+          <span class="eyebrow dark">LEITURA DA REGRA</span>
+          <h3>Como a Central está calculando</h3>
+          <div class="rule-list">
+            <div><b>Execução</b><span>Menos de 40 O.S. = R$ 0. A partir de 40: O.S. × R$ 1,73, limitado a R$ 90.</span></div>
+            <div><b>PLUG</b><span>30% do bônus-base aplicado à taxa de PLUG fidelizado.</span></div>
+            <div><b>PLUG fidelizado</b><span>Uso SIM + não uso com justificativa preenchida no campo ERRO/FALHA.</span></div>
+            <div><b>Assiduidade</b><span>Sem falta e com mínimo de 40 O.S.: R$ 10. Qualquer falta zera o valor final.</span></div>
+            <div><b>Checklist</b><span>Ignorado nesta apuração.</span></div>
+          </div>
+        </article>
+        <article class="panel-card">
+          <span class="eyebrow dark">VALIDAÇÃO</span>
+          <h3>Pontos para conferir antes de homologar</h3>
+          <div class="validation-list" id="validationList"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <div aria-labelledby="loadingTitle" aria-live="polite" aria-modal="true" class="loading-overlay hidden" id="loadingOverlay" role="dialog">
+    <div class="loading-modal">
+      <div class="loading-shell">
+        <section class="loading-copy">
+          <div class="loading-copy-head">
+            <div aria-hidden="true" class="loading-spinner"></div>
+            <div>
+              <span class="eyebrow dark" id="loadingEyebrow">APURAÇÃO DA PREMIAÇÃO</span>
+              <h2 id="loadingTitle">Carregando sua planilha...</h2>
+            </div>
+          </div>
+          <p id="loadingMessage">Esse processo pode demorar um pouco, dependendo do tamanho do arquivo.</p>
+          <div aria-hidden="true" class="loading-progress"><span id="loadingProgressBar"></span></div>
+          <div class="loading-system-note"><span id="loadingHint">Organizando o caos. Só um instante.</span></div>
+          <div class="loading-steps" id="dataLoadingSteps">
+            <div class="loading-step active" id="loadingStepFile"><span>1</span><b class="loading-step-label">Planilha Geral</b></div>
+            <div class="loading-step" id="loadingStepRoster"><span>2</span><b class="loading-step-label">Colaboradores</b></div>
+            <div class="loading-step" id="loadingStepAward"><span>3</span><b class="loading-step-label">Premiação</b></div>
+            <div class="loading-step" id="loadingStepResult"><span>4</span><b class="loading-step-label">Resultado</b></div>
+          </div>
+          <small class="loading-footnote" id="loadingFooter">Pode deixar aberto. A Central termina o trabalho por aqui.</small>
+        </section>
+        <aside class="loading-visual" aria-hidden="true">
+          <div class="worker-scene">
+            <div class="worker-stage">CM</div></div>
+          <p class="worker-caption">Central de Monitoramento</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="../shared/drive-config.js"></script>
+  <script src="../shared/data-engine.js"></script>
+  <script src="../shared/drive-loader.js"></script>
+  <script src="../shared/loading-experience.js"></script>
+  <script src="premiacao-engine.js"></script>
+  <script src="modelo-demo.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
