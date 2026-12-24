@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Performance dos Monitores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../shared/loading-experience.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="../shared/icone.svg" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">CENTRAL DE MONITORAMENTO</div>
+        <h1>Dashboard de Performance dos Monitores</h1>
+        <p>Ranking, evolução e principais causas de perda de pontuação.</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-ghost central-link" href="../index.html">← Central</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="upload-card">
+        <div>
+          <div class="section-kicker">BASE DE DADOS</div>
+          <h2>Planilha de ranking dos monitores</h2>
+          <p>Veja o ranking com dados fictícios de dezembro ou escolha uma planilha local.</p>
+        </div>
+        <div class="ranking-source-actions">
+          <button id="loadDriveBtn" class="btn btn-primary drive-load-btn" type="button">Carregar exemplo</button>
+          <label class="file-button file-button-secondary">
+            <input id="fileInput" type="file" accept=".xlsx,.xls" />
+            <span>📂 Usar arquivo local</span>
+          </label>
+        </div>
+        <div id="fileInfo" class="file-info">Nenhuma planilha carregada.</div>
+      </section>
+
+      <section id="dashboardContent" class="dashboard-content hidden">
+        <section class="filters-card">
+          <div class="filter-group">
+            <label for="monthFilter">Mês analisado</label>
+            <select id="monthFilter"></select>
+          </div>
+          <div class="filter-group">
+            <label for="monitorFilter">Monitor em destaque</label>
+            <select id="monitorFilter"></select>
+          </div>
+          <button id="clearMonitorBtn" class="btn btn-secondary">Selecionar líder do mês</button>
+        </section>
+
+        <nav class="analysis-nav" aria-label="Navegação das análises">
+          <button type="button" class="analysis-nav-btn active" data-target="monthlyOverview">
+            <span>📅</span><div><strong>Visão mensal</strong><small>Ranking e desempenho do mês</small></div>
+          </button>
+          <button type="button" class="analysis-nav-btn" data-target="annualOverview">
+            <span>📊</span><div><strong>Visão anual</strong><small>Consolidado e evolução do ano</small></div>
+          </button>
+          <button type="button" class="analysis-nav-btn" data-target="monitorHub">
+            <span>👤</span><div><strong>Central do monitor</strong><small>Histórico individual completo</small></div>
+          </button>
+        </nav>
+
+        <section id="monthlyOverview" class="kpi-grid">
+          <article class="kpi">
+            <div class="kpi-icon">🏆</div>
+            <div><span>Líder do mês</span><strong id="kpiLeader">—</strong><small id="kpiLeaderScore">—</small></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-icon">⭐</div>
+            <div><span>Média da equipe</span><strong id="kpiTeamAvg">—</strong><small>Pontuação média</small></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-icon">🧾</div>
+            <div><span>Avaliações</span><strong id="kpiEvaluations">—</strong><small>Registros válidos no mês</small></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-icon">⚠️</div>
+            <div><span>Penalizações</span><strong id="kpiPenalties">—</strong><small>Ocorrências com perda de pontos</small></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-icon">📈</div>
+            <div><span>Maior evolução</span><strong id="kpiImprovement">—</strong><small id="kpiImprovementDelta">Comparado ao mês anterior</small></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-icon">🎯</div>
+            <div><span>Notas 10</span><strong id="kpiPerfect">—</strong><small>Desempenho sem penalização</small></div>
+          </article>
+        </section>
+
+        <section class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="section-kicker">RANKING MENSAL</div><h2>Classificação dos monitores</h2></div>
+              <span id="rankingMonthBadge" class="badge">—</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th><th>Monitor</th><th>Média</th><th>Avaliações</th><th>Notas 10</th><th>Penalizações</th><th>Melhor</th><th>Pior</th><th>Evolução</th>
+                  </tr>
+                </thead>
+                <tbody id="rankingBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="section-kicker">EVOLUÇÃO</div><h2>Quem mais evoluiu</h2></div>
+              <span class="badge badge-green">vs. mês anterior</span>
+            </div>
+            <div class="table-wrap compact">
+              <table>
+                <thead><tr><th>#</th><th>Monitor</th><th>Mês anterior</th><th>Mês atual</th><th>Variação</th></tr></thead>
+                <tbody id="evolutionBody"></tbody>
+              </table>
+            </div>
+            <div class="chart-box chart-short"><canvas id="evolutionRankingChart"></canvas></div>
+          </article>
+        </section>
+
+        <section class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="section-kicker">TENDÊNCIA DA EQUIPE</div><h2>Média mensal</h2></div>
+            </div>
+            <div class="chart-box"><canvas id="teamTrendChart"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <div><div class="section-kicker">PRINCIPAIS FALHAS</div><h2>Onde a equipe mais perde pontos</h2></div>
+            </div>
+            <div class="chart-box"><canvas id="teamPenaltyChart"></canvas></div>
+          </article>
+        </section>
+
+        <section id="annualOverview" class="annual-overview">
+          <div class="section-header-card">
+            <div>
+              <div class="section-kicker">VISÃO ANUAL</div>
+              <h2>Performance consolidada da equipe</h2>
+              <p>Compare o desempenho dos monitores ao longo do ano sem perder o detalhe mensal.</p>
+            </div>
+            <div class="section-filter">
+              <label for="yearFilter">Ano analisado</label>
+              <select id="yearFilter"></select>
+            </div>
+          </div>
+
+          <section class="annual-kpi-grid">
+            <article class="annual-kpi">
+              <span class="annual-kpi-icon">🏆</span>
+              <div><small>Líder do ano</small><strong id="annualLeader">—</strong><em id="annualLeaderScore">—</em></div>
+            </article>
+            <article class="annual-kpi">
+              <span class="annual-kpi-icon">⭐</span>
+              <div><small>Média anual da equipe</small><strong id="annualTeamAvg">—</strong><em>Pontuação consolidada</em></div>
+            </article>
+            <article class="annual-kpi">
+              <span class="annual-kpi-icon">🧾</span>
+              <div><small>Avaliações no ano</small><strong id="annualEvaluations">—</strong><em>Registros válidos</em></div>
+            </article>
+            <article class="annual-kpi">
+              <span class="annual-kpi-icon">🎯</span>
+              <div><small>Notas 10</small><strong id="annualPerfect">—</strong><em>Sem penalização</em></div>
+            </article>
+            <article class="annual-kpi">
+              <span class="annual-kpi-icon">⚠️</span>
+              <div><small>Penalizações</small><strong id="annualPenalties">—</strong><em>Ocorrências registradas</em></div>
+            </article>
+            <article class="annual-kpi">
+              <span class="annual-kpi-icon">📈</span>
+              <div><small>Maior evolução no ano</small><strong id="annualImprovement">—</strong><em id="annualImprovementDelta">Primeiro x último mês</em></div>
+            </article>
+          </section>
+
+          <section class="grid-2 annual-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div><div class="section-kicker">RANKING ANUAL</div><h2>Classificação consolidada</h2></div>
+                <span id="annualYearBadge" class="badge">—</span>
+              </div>
+              <div class="table-wrap annual-ranking-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th><th>Monitor</th><th>Média anual</th><th>Meses</th><th>Avaliações</th>
+                      <th>Notas 10</th><th>Penalizações</th><th>Melhor mês</th><th>Evolução</th>
+                    </tr>
+                  </thead>
+                  <tbody id="annualRankingBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div><div class="section-kicker">EVOLUÇÃO DO ANO</div><h2>Média mensal da equipe</h2></div>
+              </div>
+              <div class="chart-box"><canvas id="annualTeamTrendChart"></canvas></div>
+            </article>
+          </section>
+
+          <section class="grid-2">
+            <article class="panel">
+              <div class="panel-head">
+                <div><div class="section-kicker">DESTAQUES DO ANO</div><h2>Evolução por monitor</h2></div>
+              </div>
+              <div class="chart-box"><canvas id="annualImprovementChart"></canvas></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div><div class="section-kicker">PONTOS DE ATENÇÃO</div><h2>Principais penalizações no ano</h2></div>
+              </div>
+              <div class="chart-box"><canvas id="annualPenaltyChart"></canvas></div>
+            </article>
+          </section>
+        </section>
+
+        <section id="monitorHub" class="monitor-hub">
+          <div class="section-header-card monitor-hub-head">
+            <div>
+              <div class="section-kicker">CENTRAL DO MONITOR</div>
+              <h2>Histórico individual completo</h2>
+              <p>Escolha um monitor e acompanhe o ano, os meses e o detalhe diário em poucos cliques.</p>
+            </div>
+            <div class="monitor-hub-filters">
+              <div class="section-filter">
+                <label for="profileMonitorFilter">Monitor</label>
+                <select id="profileMonitorFilter"></select>
+              </div>
+              <div class="section-filter">
+                <label for="profileYearFilter">Ano</label>
+                <select id="profileYearFilter"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="monitor-profile-banner">
+            <div class="monitor-avatar">👤</div>
+            <div class="monitor-profile-copy">
+              <span>MONITOR SELECIONADO</span>
+              <h2 id="profileMonitorName">—</h2>
+              <p id="profileMonitorPeriod">Selecione um monitor para consultar o histórico.</p>
+            </div>
+            <div id="profileStatusBadge" class="profile-status">—</div>
+          </div>
+
+          <section class="annual-kpi-grid profile-kpi-grid">
+            <article class="annual-kpi"><span class="annual-kpi-icon">⭐</span><div><small>Média no ano</small><strong id="profileYearAvg">—</strong><em>Pontuação</em></div></article>
+            <article class="annual-kpi"><span class="annual-kpi-icon">🏅</span><div><small>Melhor mês</small><strong id="profileBestMonth">—</strong><em id="profileBestMonthScore">—</em></div></article>
+            <article class="annual-kpi"><span class="annual-kpi-icon">📉</span><div><small>Mês mais baixo</small><strong id="profileWorstMonth">—</strong><em id="profileWorstMonthScore">—</em></div></article>
+            <article class="annual-kpi"><span class="annual-kpi-icon">🧾</span><div><small>Avaliações</small><strong id="profileYearEvaluations">—</strong><em>No ano selecionado</em></div></article>
+            <article class="annual-kpi"><span class="annual-kpi-icon">🎯</span><div><small>Notas 10</small><strong id="profileYearPerfect">—</strong><em>Desempenho perfeito</em></div></article>
+            <article class="annual-kpi"><span class="annual-kpi-icon">⚠️</span><div><small>Penalizações</small><strong id="profileYearPenalties">—</strong><em>No período</em></div></article>
+          </section>
+
+          <section class="grid-2">
+            <article class="panel">
+              <div class="panel-head">
+                <div><div class="section-kicker">EVOLUÇÃO INDIVIDUAL</div><h2>Média por mês</h2></div>
+              </div>
+              <div class="chart-box"><canvas id="profileYearTrendChart"></canvas></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div><div class="section-kicker">ONDE PERDE PONTOS</div><h2>Penalizações no ano</h2></div>
+              </div>
+              <div class="chart-box"><canvas id="profileYearPenaltyChart"></canvas></div>
+            </article>
+          </section>
+
+          <article class="panel monitor-month-panel">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">NAVEGAÇÃO MENSAL</div>
+                <h2>Desempenho mês a mês</h2>
+                <p class="panel-description">Clique em um mês para abrir automaticamente o detalhe diário mais abaixo.</p>
+              </div>
+            </div>
+            <div id="profileMonthCards" class="month-card-grid"></div>
+
+            <div class="table-wrap profile-month-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mês</th><th>Média</th><th>Avaliações</th><th>Notas 10</th><th>Penalizações</th>
+                    <th>Melhor</th><th>Pior</th><th>Variação</th><th></th>
+                  </tr>
+                </thead>
+                <tbody id="profileMonthlyBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="monthlyDetail" class="monitor-detail">
+          <div class="detail-head">
+            <div>
+              <div class="section-kicker">DETALHE DO MÊS</div>
+              <h2 id="detailMonitorName">—</h2>
+              <p id="detailSubtitle">Selecione um monitor no ranking ou no filtro.</p>
+            </div>
+            <span id="detailTrendBadge" class="trend-badge">—</span>
+          </div>
+
+          <section class="mini-kpi-grid">
+            <article><span>Média no mês</span><strong id="detailAvg">—</strong></article>
+            <article><span>Melhor nota</span><strong id="detailBest">—</strong></article>
+            <article><span>Pior nota</span><strong id="detailWorst">—</strong></article>
+            <article><span>Notas 10</span><strong id="detailPerfect">—</strong></article>
+            <article><span>Penalizações</span><strong id="detailPenalties">—</strong></article>
+            <article><span>Dias avaliados</span><strong id="detailDays">—</strong></article>
+          </section>
+
+          <section class="grid-2">
+            <article class="panel inner">
+              <div class="panel-head"><h3>Evolução diária no mês</h3></div>
+              <div class="chart-box"><canvas id="monitorDailyChart"></canvas></div>
+            </article>
+            <article class="panel inner">
+              <div class="panel-head"><h3>Evolução histórica</h3></div>
+              <div class="chart-box"><canvas id="monitorHistoryChart"></canvas></div>
+            </article>
+          </section>
+
+          <section class="grid-2">
+            <article class="panel inner">
+              <div class="panel-head"><h3>Principais causas de perda de pontos</h3></div>
+              <div class="chart-box"><canvas id="monitorPenaltyChart"></canvas></div>
+            </article>
+            <article class="panel inner">
+              <div class="panel-head"><h3>Resumo das penalizações</h3></div>
+              <div id="penaltyCards" class="penalty-list"></div>
+            </article>
+          </section>
+
+          <article class="panel inner daily-history-panel">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">DETALHE DIÁRIO</div>
+                <h3>Histórico do monitor no mês</h3>
+                <p class="panel-description">Veja cada dia avaliado, a pontuação e quais ocorrências impactaram o resultado.</p>
+              </div>
+              <span id="dailyHistoryCount" class="badge">—</span>
+            </div>
+            <div class="table-wrap daily-history-wrap">
+              <table>
+                <thead>
+                  <tr><th>Data</th><th>Pontuação</th><th>Penalizações</th><th>Pontos</th><th>Ocorrências</th></tr>
+                </thead>
+                <tbody id="dailyHistoryBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div aria-labelledby="loadingTitle" aria-live="polite" aria-modal="true" class="loading-overlay hidden" id="loadingOverlay" role="dialog">
+    <div class="loading-modal">
+      <div class="loading-shell">
+        <section class="loading-copy">
+          <div class="loading-copy-head">
+            <div aria-hidden="true" class="loading-spinner"></div>
+            <div>
+              <span class="eyebrow dark" id="loadingEyebrow">PROCESSANDO DADOS</span>
+              <h2 id="loadingTitle">Carregando ranking dos monitores...</h2>
+            </div>
+          </div>
+          <p id="loadingMessage">A Central está lendo a planilha, identificando os meses e preservando a pontuação oficial.</p>
+          <div aria-hidden="true" class="loading-progress"><span id="loadingProgressBar"></span></div>
+          <div class="loading-system-note"><span id="loadingHint">Organizando o caos. Só um instante.</span></div>
+          <div class="loading-steps" id="dataLoadingSteps">
+            <div class="loading-step active" id="loadingStepFile"><span>1</span><b class="loading-step-label">Lendo arquivo</b></div>
+            <div class="loading-step" id="loadingStepMonths"><span>2</span><b class="loading-step-label">Identificando meses</b></div>
+            <div class="loading-step" id="loadingStepRanking"><span>3</span><b class="loading-step-label">Rankings</b></div>
+            <div class="loading-step" id="loadingStepIndicators"><span>4</span><b class="loading-step-label">Indicadores</b></div>
+          </div>
+          <small class="loading-footnote" id="loadingFooter">Pode deixar aberto. A Central termina o trabalho por aqui.</small>
+        </section>
+        <aside class="loading-visual" aria-hidden="true">
+          <div class="worker-scene">
+            <div class="worker-stage">CM</div></div>
+          <p class="worker-caption">Central de Monitoramento</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script src="../shared/drive-loader.js"></script>
+  <script src="../shared/loading-experience.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
