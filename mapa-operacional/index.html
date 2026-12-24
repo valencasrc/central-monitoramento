@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa Operacional</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/loading-experience.css">
+  <link rel="icon" href="../shared/icone.svg" />
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="eyebrow">MAPA OPERACIONAL</span>
+    <h1>Mapa Operacional</h1>
+    <p>Análise geográfica da operação por RPA, rua, O.S., motorista, execução e desvios</p>
+  </div>
+  <div class="map-top-actions">
+    <a class="topbar-action-btn" href="../index.html">← Central</a>
+    <div class="badge" id="periodBadge">Nenhum arquivo analisado</div>
+  </div>
+</header>
+
+<main class="page-shell">
+  <section class="module-intro-card">
+    <div>
+      <span class="eyebrow dark">O QUE ESTA PÁGINA MOSTRA</span>
+      <h2>Raio-X geográfico da operação</h2>
+      <p>Use este módulo para identificar em quais ruas e RPAs a operação está concentrada, onde ocorrem desvios, Paradas Fora de Rota e não realizados, além de consultar as O.S. e motoristas relacionados a cada endereço.</p>
+    </div>
+    <div class="module-intro-flow" aria-label="Fluxo de análise">
+      <span>RPA</span><b>→</b><span>Rua</span><b>→</b><span>O.S.</span><b>→</b><span>Motorista</span><b>→</b><span>Ocorrência</span>
+    </div>
+  </section>
+  <section class="period-source-card" id="periodSourceCard">
+    <div class="period-source-copy">
+      <span class="eyebrow dark">PLANILHA GERAL</span>
+      <strong>Período de análise</strong>
+      <small>Selecione Dezembro para ver os pontos fictícios da amostra ou importe um Excel local.</small>
+    </div>
+    <div class="period-source-controls">
+      <div class="period-year-buttons">
+        <button class="period-year-btn active" type="button">2026</button>
+        <button class="period-year-btn" type="button" disabled>2027</button>
+      </div>
+      <div class="period-source-buttons" id="drivePeriodButtons">
+        <button class="period-source-btn" data-period="04">Abril</button>
+        <button class="period-source-btn" data-period="05">Maio</button>
+        <button class="period-source-btn" data-period="06">Junho</button>
+        <button class="period-source-btn" data-period="07">Julho</button>
+        <button class="period-source-btn" data-period="08">Agosto</button>
+        <button class="period-source-btn" data-period="09" aria-pressed="false" disabled>Setembro</button>
+        <button class="period-source-btn" data-period="10" aria-pressed="false" disabled>Outubro</button>
+        <button class="period-source-btn" data-period="11" aria-pressed="false" disabled>Novembro</button>
+        <button class="period-source-btn" data-period="12" aria-pressed="false" disabled>Dezembro</button>
+      </div>
+      <div class="period-source-actions">
+        <span id="periodSelectionStatus">Nenhum mês selecionado.</span>
+        <button class="primary-btn period-load-btn" id="loadSelectedPeriodsBtn" disabled>Carregar seleção</button>
+        <label class="secondary-btn" for="fileInput">Escolher Excel</label>
+        <input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm" hidden>
+      </div>
+      <small id="sourceStatus">O módulo não carrega nenhum período automaticamente.</small>
+    </div>
+  </section>
+
+  <section class="status-card hidden" id="statusCard">
+    <div>
+      <span class="status-dot"></span>
+      <strong id="fileName"></strong>
+      <span id="loadSummary"></span>
+    </div>
+  </section>
+
+  <section class="hidden" id="dashboard">
+    <section class="filters-card">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow dark">FILTROS TERRITORIAIS</span>
+          <h2>Recorte da análise</h2>
+        </div>
+        <button class="ghost-btn" id="clearFiltersBtn">Limpar filtros</button>
+      </div>
+      <div class="filters-grid">
+        <label>Data inicial<input id="filterStart" type="date"></label>
+        <label>Data final<input id="filterEnd" type="date"></label>
+        <label>RPA<select id="filterRpa"><option value="">Todas</option></select></label>
+        <label>Motorista<select id="filterDriver"><option value="">Todos</option></select></label>
+        <label>Status<select id="filterStatus"><option value="">Todos</option></select></label>
+        <label>Rua / endereço<input id="filterStreet" type="search" placeholder="Ex.: Avenida Beberibe"></label>
+        <label>O.S.<input id="filterOs" type="search" placeholder="Ex.: 501515"></label>
+      </div>
+    </section>
+
+    <div class="kpi-grid" id="kpis"></div>
+<article class="panel-card map-panel"><div class="card-heading map-heading"><div><span class="eyebrow dark">MAPA OPERACIONAL — RECIFE</span><h3>Onde a operação e os desvios estão acontecendo</h3><p>Os pontos da amostra são ilustrativos. Clique para ver os detalhes de uma via. A cor indica a situação prioritária e o tamanho indica o volume de registros.</p></div><div class="map-actions"><label class="map-toggle"><input type="checkbox" id="mapShowCollected" checked> Execução</label><label class="map-toggle"><input type="checkbox" id="mapShowNotDone" checked> Não realizados</label><label class="map-toggle"><input type="checkbox" id="mapShowDeviation" checked> Desvios</label><label class="map-toggle"><input type="checkbox" id="mapShowPfr" checked> PFR</label><button class="secondary-btn" id="geocodeVisibleBtn" type="button">Localizar ruas no mapa</button></div></div><div class="map-status-row"><span id="mapStatus">Carregue a planilha para iniciar.</span><span id="mapCacheStatus"></span></div><div id="territorialMap" class="territorial-map"></div>
+      <div class="map-legend" aria-label="Legenda do mapa territorial">
+        <strong>Legenda do mapa</strong>
+        <div class="map-legend-grid">
+          <span class="map-legend-item"><i class="map-legend-dot green"></i>Execução normal</span>
+          <span class="map-legend-item"><i class="map-legend-dot purple"></i>Não realizado</span>
+          <span class="map-legend-item"><i class="map-legend-dot orange"></i>Desvio</span>
+          <span class="map-legend-item"><i class="map-legend-dot red"></i>Parada Fora de Rota</span>
+        </div>
+        <small>A cor representa a ocorrência de maior prioridade identificada na rua. O tamanho do ponto representa o volume de registros.</small>
+      </div><p class="map-note">As coordenadas ficam em cache somente no navegador. A Planilha Geral não é alterada.</p></article>
+
+    <div class="content-grid two-cols">
+      <article class="panel-card">
+        <div class="card-heading">
+          <div><span class="eyebrow dark">EXECUÇÃO TERRITORIAL</span><h3>Ruas mais executadas</h3>
+          <p>Ordenadas por itens com status COLETADO.</p></div>
+        </div>
+        <div class="chart-box"><canvas id="streetExecutionChart"></canvas></div>
+      </article>
+      <article class="panel-card">
+        <div class="card-heading">
+          <div><span class="eyebrow dark">VOLUME DE SERVIÇO</span><h3>Ruas com mais O.S.</h3>
+          <p>Quantidade de O.S. distintas associadas ao endereço.</p></div>
+        </div>
+        <div class="chart-box"><canvas id="streetOsChart"></canvas></div>
+      </article>
+    </div>
+
+    <div class="content-grid two-cols">
+      <article class="panel-card">
+        <div class="card-heading">
+          <div><span class="eyebrow dark">PONTOS DE ATENÇÃO</span><h3>Ruas com mais problemas</h3>
+          <p>Soma de não realizados, desvios e paradas fora de rota.</p></div>
+        </div>
+        <div class="chart-box"><canvas id="streetProblemsChart"></canvas></div>
+      </article>
+      <article class="panel-card">
+        <div class="card-heading">
+          <div><span class="eyebrow dark">DESVIOS</span><h3>Ruas com mais desvios</h3>
+          <p>Somente registros cujo STATUS é exatamente DESVIO.</p></div>
+        </div>
+        <div class="chart-box"><canvas id="streetDeviationChart"></canvas></div>
+      </article>
+    </div>
+
+    <article class="panel-card">
+      <div class="card-heading">
+        <div><span class="eyebrow dark">RAIO-X TERRITORIAL</span><h3>Resumo por rua</h3>
+        <p>Os nomes não são fundidos por aproximação: “Av.” e “Avenida” permanecem separados.</p></div>
+        <button class="secondary-btn" data-export="streets">Exportar CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Rua</th><th>RPA</th><th>O.S.</th><th>Registros</th><th>Coletados</th>
+            <th>Não realizados</th><th>Desvios</th><th>PFR</th><th>Motoristas</th><th>Execução</th>
+          </tr></thead>
+          <tbody id="streetTable"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <div class="content-grid two-cols">
+      <article class="panel-card">
+        <div class="card-heading">
+          <div><span class="eyebrow dark">MOTORISTA → RUA</span><h3>Onde os motoristas mais executam</h3>
+          <p>Relação feita pela O.S. entre REVISÃO_VIAGENS e PESO_DIARIO.</p></div>
+          <button class="secondary-btn" data-export="drivers">Exportar CSV</button>
+        </div>
+        <div class="table-wrap compact">
+          <table><thead><tr><th>Motorista</th><th>Rua</th><th>RPA</th><th>O.S.</th><th>Coletados</th></tr></thead>
+          <tbody id="driverStreetTable"></tbody></table>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <div class="card-heading">
+          <div><span class="eyebrow dark">RPA → RUA</span><h3>Concentração territorial</h3>
+          <p>Principais ruas dentro de cada RPA no recorte atual.</p></div>
+          <button class="secondary-btn" data-export="rpaStreets">Exportar CSV</button>
+        </div>
+        <div class="table-wrap compact">
+          <table><thead><tr><th>RPA</th><th>Rua</th><th>O.S.</th><th>Coletados</th><th>Problemas</th></tr></thead>
+          <tbody id="rpaStreetTable"></tbody></table>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel-card">
+      <div class="card-heading">
+        <div><span class="eyebrow dark">ONDE OS DESVIOS ACONTECEM</span><h3>Detalhamento de desvios e PFR</h3>
+        <p>Permite chegar à rua, O.S. e motorista relacionados ao registro.</p></div>
+        <button class="secondary-btn" data-export="deviations">Exportar CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>RPA</th><th>Rua</th><th>O.S.</th><th>Motorista</th><th>Status</th><th>Justificativa / ocorrência</th></tr></thead>
+          <tbody id="deviationTable"></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</main>
+
+  <div aria-labelledby="loadingTitle" aria-live="polite" aria-modal="true" class="loading-overlay hidden" id="loadingOverlay" role="dialog">
+    <div class="loading-modal">
+      <div class="loading-shell">
+        <section class="loading-copy">
+          <div class="loading-copy-head">
+            <div aria-hidden="true" class="loading-spinner"></div>
+            <div>
+              <span class="eyebrow dark" id="loadingEyebrow">PROCESSANDO DADOS</span>
+              <h2 id="loadingTitle">Carregando sua planilha...</h2>
+            </div>
+          </div>
+          <p id="loadingMessage">Esse processo pode demorar um pouco, dependendo do tamanho do arquivo.</p>
+          <div aria-hidden="true" class="loading-progress"><span id="loadingProgressBar"></span></div>
+          <div class="loading-system-note"><span id="loadingHint">Organizando o caos. Só um instante.</span></div>
+          <div class="loading-steps" id="dataLoadingSteps">
+            <div class="loading-step active" id="loadingStepFile"><span>1</span><b class="loading-step-label">Lendo arquivo</b></div>
+            <div class="loading-step" id="loadingStepPeso"><span>2</span><b class="loading-step-label">PESO_DIARIO</b></div>
+            <div class="loading-step" id="loadingStepRevisao"><span>3</span><b class="loading-step-label">REVISÃO_VIAGENS</b></div>
+            <div class="loading-step" id="loadingStepIndicators"><span>4</span><b class="loading-step-label">Indicadores</b></div>
+          </div>
+          <div class="map-loading-detail hidden" id="mapLoadingDetail">
+            <strong id="mapLoadingCounter">0 / 0 ruas</strong>
+            <span id="mapLoadingCurrent">Preparando localização...</span>
+            <small id="mapLoadingFound">0 localizadas até agora</small>
+          </div>
+          <small class="loading-footnote" id="loadingFooter">Pode deixar aberto. A Central termina o trabalho por aqui.</small>
+        </section>
+        <aside class="loading-visual" aria-hidden="true">
+          <div class="worker-scene">
+            <div class="worker-stage">CM</div></div>
+          <p class="worker-caption">Central de Monitoramento</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="../shared/drive-config.js"></script>
+<script src="../shared/data-engine.js"></script>
+<script src="../shared/drive-loader.js"></script>
+<script src="../shared/loading-experience.js"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
