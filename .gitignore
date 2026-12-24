@@ -1,0 +1,29 @@
+# Arquivos locais e credenciais
+.env
+.env.*
+*.local.*
+*.pem
+*.key
+*.log
+.netlify/
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+~$*
+
+# Importações, exportações e bases de operação
+dados/
+privado/
+*.xls*
+*.ods
+*.csv
+*.doc*
+*.pdf
+*.zip
+*.sqlite*
+*.sql
+*.bak
+*.har
+# Somente a amostra sintética versionada
+!exemplos/planilha-geral.xlsx
