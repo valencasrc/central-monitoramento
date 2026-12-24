@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Dashboard da Operação</title>
+    <link href="style.css" rel="stylesheet" />
+    <link href="../shared/loading-experience.css" rel="stylesheet" />
+  <link rel="icon" href="../shared/icone.svg" />
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div>
+            <span class="eyebrow">OPERAÇÃO</span>
+            <h1>Painel Mensal de Monitoramento</h1>
+            <p>Análise integrada das abas PESO_DIARIO e REVISÃO_VIAGENS</p>
+        </div>
+        <div class="topbar-user-area">
+            <div class="top-actions">
+                <a class="topbar-action-btn" href="../index.html">← Central</a>
+            </div>
+            <div class="header-badge" id="periodBadge">Nenhum arquivo analisado</div>
+        </div>
+    </header>
+    <main class="page-shell">
+        <section class="period-source-card" id="periodSourceCard">
+            <div class="period-source-copy">
+                <span class="eyebrow dark">PLANILHA GERAL</span>
+                <strong>Dados de demonstração</strong>
+                <small>
+                    Selecione Dezembro para analisar 126 viagens fictícias.
+                    Depois clique em Carregar seleção.
+                </small>
+            </div>
+
+            <div class="period-source-controls">
+
+                <div class="period-year-buttons" aria-label="Ano da Planilha Geral">
+                    <button class="period-year-btn active" data-drive-year="2026" aria-expanded="true" type="button">
+                        2026
+                    </button>
+
+                    <button class="period-year-btn" data-drive-year="2027" type="button" disabled
+                        title="Períodos de 2027 ainda não disponíveis">
+                        2027
+                    </button>
+                </div>
+
+                <div class="period-source-buttons" id="drivePeriodButtons" data-year-panel="2026"
+                    aria-label="Meses de 2026">
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="04" data-drive-year="2026"
+                        type="button" disabled>
+                        Abril
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="05" data-drive-year="2026"
+                        type="button">
+                        Maio
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="06" data-drive-year="2026"
+                        type="button">
+                        Junho
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="07" data-drive-year="2026"
+                        type="button">
+                        Julho
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="08" data-drive-year="2026"
+                        type="button">
+                        Agosto
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="09" data-drive-year="2026"
+                        type="button" disabled>
+                        Setembro
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="10" data-drive-year="2026"
+                        type="button" disabled>
+                        Outubro
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="11" data-drive-year="2026"
+                        type="button" disabled>
+                        Novembro
+                    </button>
+
+                    <button aria-pressed="false" class="period-source-btn" data-drive-period="12" data-drive-year="2026"
+                        type="button" disabled>
+                        Dezembro
+                    </button>
+                </div>
+
+                <div class="period-source-actions">
+                    <small id="periodSelectionStatus">
+                        Nenhum mês selecionado.
+                    </small>
+
+                    <button class="primary-btn period-load-btn" disabled id="loadSelectedPeriodsBtn" type="button">
+                        Carregar seleção
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="upload-card" id="uploadCard">
+            <div class="upload-icon">⇧</div>
+            <div class="upload-copy">
+                <h2>Carregamento da Planilha Geral</h2>
+                <p>Selecione um ou mais meses acima e clique em Carregar seleção.</p>
+                <small id="driveStatus">Nenhum período carregado. O Excel local permanece disponível como
+                    contingência.</small>
+            </div>
+            <button class="secondary-btn hidden" id="retryDriveBtn" type="button">Tentar novamente</button>
+            <label class="primary-btn" for="fileInput" id="chooseFileBtn">Escolher Excel</label>
+            <input accept=".xlsx,.xls,.xlsm" hidden="" id="fileInput" type="file" />
+        </section>
+        <section class="status-card hidden" id="statusCard">
+            <div>
+                <span class="status-dot"></span>
+                <strong id="fileName">Arquivo carregado</strong>
+                <span id="loadSummary"></span>
+            </div>
+            <button class="ghost-btn" id="changeFileBtn">Trocar arquivo</button>
+        </section>
+        <section class="hidden" id="dashboard">
+            <section class="filters-card">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow dark">FILTROS DO PAINEL</span>
+                        <h2>Recorte da análise</h2>
+                    </div>
+                    <button class="ghost-btn" id="clearFiltersBtn">Limpar filtros</button>
+                </div>
+                <div class="filters-grid">
+                    <label>Data inicial<input id="filterStart" type="date" /></label>
+                    <label>Data final<input id="filterEnd" type="date" /></label>
+                    <label>Turno<select id="filterShift">
+                            <option value="">Todos</option>
+                        </select></label>
+                    <label>Motorista<select id="filterDriver">
+                            <option value="">Todos</option>
+                        </select></label>
+                    <label>Fiscal da operação<select id="filterFiscal">
+                            <option value="">Todos</option>
+                        </select></label>
+                    <label>Monitor<select id="filterMonitor">
+                            <option value="">Todos</option>
+                        </select></label>
+                    <label>Placa<select id="filterPlate">
+                            <option value="">Todas</option>
+                        </select></label>
+                    <label>Uso declarado do PLUG<select id="filterPlug">
+                            <option value="">Todos</option>
+                        </select></label>
+                    <label>RPA<select id="filterRpa">
+                            <option value="">Todas</option>
+                        </select></label>
+                    <label>Rota<input id="filterRoute" placeholder="Ex.: 107" type="search" /></label>
+                    <label>O.S.<input id="filterOS" placeholder="Buscar O.S." type="search" /></label>
+                </div>
+            </section>
+            <nav aria-label="Seções do painel" class="tabs">
+                <button class="tab active" data-tab="overview">Visão geral</button>
+                <button class="tab" data-tab="rpa">RPA</button>
+                <button class="tab" data-tab="plug">Uso do PLUG</button>
+                <button class="tab" data-tab="trips">Viagens e peso</button>
+                <button class="tab" data-tab="items">Itens das O.S.</button>
+                <button class="tab" data-tab="occurrences">Ocorrências</button>
+                <button class="tab" data-tab="missingPlug">Não informado</button>
+                <button class="tab" data-tab="routeStops">Paradas fora de rota</button>
+            </nav>
+            <section class="tab-panel active" id="overviewPanel">
+                <div class="kpi-grid" id="overviewKpis"></div>
+                <div class="content-grid two-cols">
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">EXECUÇÃO</span>
+                                <h3>Itens das O.S.</h3>
+                            </div>
+                        </div>
+                        <div class="donut-wrap">
+                            <div class="donut" id="executionDonut"><span id="executionRate">0%</span></div>
+                            <div class="legend" id="executionLegend"></div>
+                        </div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">PLUG</span>
+                                <h3>Classificação calculada das O.S.</h3>
+                            </div>
+                        </div>
+                        <div class="bar-list" id="plugBars"></div>
+                    </article>
+                </div>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="eyebrow dark">RANKING MENSAL DO PLUG</span>
+                            <h3>Uso do PLUG por motorista</h3>
+                            <p class="card-description">Ordenado pela maior taxa de uso declarado. Os casos de não uso
+                                são separados
+                                conforme o campo ERRO da aba PESO_DIARIO.</p>
+                        </div>
+                        <button class="secondary-btn" id="exportDriverRankingExcel">Exportar Excel</button>
+                    </div>
+                    <div class="ranking-summary" id="driverRankingSummary"></div>
+                    <div class="table-wrap ranking-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Posição</th>
+                                    <th>Motorista</th>
+                                    <th>Viagens</th>
+                                    <th>Usou PLUG</th>
+                                    <th>Não usou</th>
+                                    <th>Não informado</th>
+                                    <th>Taxa de uso</th>
+                                    <th>Erro de aplicativo</th>
+                                    <th>Erro de usuário</th>
+                                    <th>App + usuário</th>
+                                    <th>Motivo não informado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="driverRankingTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+                <section class="alerts-section">
+                    <div class="section-heading compact-heading">
+                        <div><span class="eyebrow dark">ATENÇÃO AUTOMÁTICA</span>
+                            <h2>Pontos que merecem análise</h2>
+                        </div>
+                    </div>
+                    <div class="alert-grid" id="automaticAlerts"></div>
+                </section>
+                <div class="content-grid two-cols">
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">TENDÊNCIA DIÁRIA</span>
+                                <h3>Uso declarado do PLUG</h3>
+                                <p class="card-description">Percentual diário de SIM, NÃO e registros sem informação.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="plugTrendChart"></canvas></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">TENDÊNCIA DIÁRIA</span>
+                                <h3>Execução dos itens</h3>
+                                <p class="card-description">Comparação diária entre itens coletados e não realizados.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="executionTrendChart"></canvas></div>
+                    </article>
+                </div>
+                <div class="content-grid two-cols">
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">COMPARATIVO</span>
+                                <h3>Top 10 com maior não uso do PLUG</h3>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="driverNoUseChart"></canvas></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">COMPARATIVO</span>
+                                <h3>Motoristas com mais itens não realizados</h3>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="driverNotDoneChart"></canvas></div>
+                    </article>
+                </div>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="eyebrow dark">CONTEXTO DO NÃO USO</span>
+                            <h3>Top 10 sem uso do PLUG por causa</h3>
+                            <p class="card-description">Os mesmos motoristas do Top 10 acima, separando os registros
+                                por erro de aplicativo, erro de usuário, app + usuário e motivo não classificado.
+                                O objetivo é dar contexto ao não uso antes da análise de responsabilidade.</p>
+                        </div>
+                    </div>
+                    <div class="chart-box"><canvas id="driverNoUseCauseChart"></canvas></div>
+                </article>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">RANKINGS OPERACIONAIS</span>
+                            <h3>Motoristas e fiscais</h3>
+                            <p class="card-description">Os rankings usam os itens da REVISÃO_VIAGENS. O motorista é
+                                localizado pelo
+                                cruzamento da O.S. com a aba PESO_DIARIO.</p>
+                        </div>
+                    </div>
+                    <div class="subtabs" role="tablist">
+                        <button class="subtab active" data-ranking="driver">Motoristas</button>
+                        <button class="subtab" data-ranking="fiscal">Fiscais</button>
+                    </div>
+                    <div class="table-wrap ranking-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Posição</th>
+                                    <th id="entityRankingLabel">Motorista</th>
+                                    <th>Itens previstos</th>
+                                    <th>Coletados</th>
+                                    <th>Não realizados</th>
+                                    <th>Outros status</th>
+                                    <th>Taxa de execução</th>
+                                </tr>
+                            </thead>
+                            <tbody id="entityRankingTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">RESUMO DIÁRIO</span>
+                            <h3>Evolução ao longo do período</h3>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Viagens</th>
+                                    <th>O.S.</th>
+                                    <th>Itens previstos</th>
+                                    <th>Coletados</th>
+                                    <th>Não realizados</th>
+                                    <th>Peso líquido</th>
+                                    <th>Uso PLUG</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section class="tab-panel" id="rpaPanel">
+                <div class="kpi-grid" id="rpaKpis"></div>
+                <div class="content-grid two-cols">
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">COMPARATIVO POR RPA</span>
+                                <h3>O.S. com execução</h3>
+                                <p class="card-description">Quantidade de O.S. distintas com pelo menos um item coletado em cada RPA.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="rpaOsChart"></canvas></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">COMPARATIVO POR RPA</span>
+                                <h3>Taxa de execução</h3>
+                                <p class="card-description">Itens coletados divididos pelos itens previstos de cada RPA.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="rpaExecutionChart"></canvas></div>
+                    </article>
+                </div>
+
+                <div class="content-grid two-cols">
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">QUALIDADE DA EXECUÇÃO</span>
+                                <h3>Situação das O.S.</h3>
+                                <p class="card-description">Completas, parciais e sem execução, considerando somente itens reais da O.S.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="rpaStatusChart"></canvas></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">EVOLUÇÃO NO PERÍODO</span>
+                                <h3>O.S. com execução por dia</h3>
+                                <p class="card-description">Evolução diária das O.S. distintas que tiveram pelo menos um item coletado no recorte atual.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box"><canvas id="rpaDailyChart"></canvas></div>
+                    </article>
+                </div>
+
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">RAIO-X TERRITORIAL</span>
+                            <h3>Resumo operacional por RPA</h3>
+                            <p class="card-description">PARADA FORA DE ROTA permanece como ocorrência e não entra como item previsto da O.S.</p>
+                        </div><button class="secondary-btn" data-export="rpa">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr>
+                                <th>RPA</th><th>O.S. auditadas</th><th>O.S. com execução</th><th>O.S. completas</th><th>O.S. parciais</th><th>O.S. sem execução</th><th>Viagens</th><th>Itens previstos</th><th>Coletados</th><th>Não realizados</th><th>Execução</th><th>Peso líquido</th><th>Peso médio/viagem</th><th>Uso PLUG</th><th>Paradas fora de rota</th>
+                            </tr></thead>
+                            <tbody id="rpaTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">RPA → ROTAS</span>
+                            <h3>Desempenho por rota</h3>
+                            <p class="card-description">Permite localizar quais rotas estão puxando a execução de cada RPA para cima ou para baixo.</p>
+                        </div><button class="secondary-btn" data-export="rpaRoutes">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr>
+                                <th>RPA</th><th>Rota</th><th>O.S.</th><th>O.S. completas</th><th>O.S. parciais</th><th>O.S. sem execução</th><th>Itens</th><th>Coletados</th><th>Execução</th><th>Viagens</th><th>Peso líquido</th><th>Paradas fora de rota</th>
+                            </tr></thead>
+                            <tbody id="rpaRouteTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">AUDITORIA RPA</span>
+                            <h3>Detalhamento por O.S.</h3>
+                            <p class="card-description">Base detalhada para conferir divergências com outros dashboards e localizar a O.S. exata.</p>
+                        </div><button class="secondary-btn" data-export="rpaAudit">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr>
+                                <th>Data</th><th>RPA</th><th>O.S.</th><th>Rota</th><th>Motorista</th><th>Placa</th><th>Itens</th><th>Coletados</th><th>Não realizados</th><th>Execução</th><th>Situação</th>
+                            </tr></thead>
+                            <tbody id="rpaAuditTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section class="tab-panel" id="plugPanel">
+                <div class="kpi-grid" id="plugKpis"></div>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">AUDITORIA DO PLUG</span>
+                            <h3>Classificação por O.S.</h3>
+                        </div>
+                        <button class="secondary-btn" data-export="plug">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>O.S.</th>
+                                    <th>Data</th>
+                                    <th>Motorista</th>
+                                    <th>Placa</th>
+                                    <th>Uso declarado</th>
+                                    <th>Classificação calculada</th>
+                                    <th>Itens</th>
+                                    <th>Coletados normais</th>
+                                    <th>Dados perdidos</th>
+                                    <th>Não realizados</th>
+                                </tr>
+                            </thead>
+                            <tbody id="plugTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section class="tab-panel" id="tripsPanel">
+                <div class="kpi-grid" id="tripKpis"></div>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">PESO_DIARIO</span>
+                            <h3>Viagens registradas</h3>
+                        </div><button class="secondary-btn" data-export="trips">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>O.S.</th>
+                                    <th>Motorista</th>
+                                    <th>Coletor</th>
+                                    <th>Placa</th>
+                                    <th>Turno</th>
+                                    <th>Rota</th>
+                                    <th>RPA</th>
+                                    <th>Uso PLUG</th>
+                                    <th>Erro</th>
+                                    <th>Descarga</th>
+                                    <th>Local</th>
+                                    <th>Tíquete</th>
+                                    <th>Peso líquido</th>
+                                    <th>Ocorrência</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tripsTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section class="tab-panel" id="itemsPanel">
+                <div class="kpi-grid" id="itemKpis"></div>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">REVISÃO_VIAGENS</span>
+                            <h3>Itens previstos e execução por O.S.</h3>
+                        </div><button class="secondary-btn" data-export="items">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>O.S.</th>
+                                    <th>Data</th>
+                                    <th>Monitor</th>
+                                    <th>Fiscal da operação</th>
+                                    <th>Fiscal do contratante</th>
+                                    <th>Placa</th>
+                                    <th>Turno</th>
+                                    <th>RPA</th>
+                                    <th>Itens previstos</th>
+                                    <th>Coletados</th>
+                                    <th>Não realizados</th>
+                                    <th>Execução</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section class="tab-panel" id="occurrencesPanel">
+                <div class="kpi-grid" id="occurrenceKpis"></div>
+                <div class="content-grid two-cols">
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">OCORRÊNCIAS</span>
+                                <h3>Principais tipos</h3>
+                            </div>
+                        </div>
+                        <div class="bar-list" id="occurrenceBars"></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">MOTIVOS</span>
+                                <h3>Erros e justificativas do PLUG</h3>
+                            </div>
+                        </div>
+                        <div class="bar-list" id="errorBars"></div>
+                    </article>
+                </div>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">DETALHAMENTO</span>
+                            <h3>Registros com ocorrência, erro ou justificativa</h3>
+                        </div><button class="secondary-btn" data-export="occurrences">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Origem</th>
+                                    <th>Data</th>
+                                    <th>O.S.</th>
+                                    <th>Responsável</th>
+                                    <th>Placa</th>
+                                    <th>Status</th>
+                                    <th>Ocorrência</th>
+                                    <th>Justificativa / observação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="occurrencesTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section class="tab-panel" id="routeStopsPanel">
+                <div class="kpi-grid" id="routeStopKpis"></div>
+                <div class="alert-grid route-stop-highlights" id="routeStopHighlights"></div>
+                <article class="panel-card">
+                    <div class="card-heading"><div>
+                        <span class="eyebrow dark">RANKING POR MOTORISTA</span>
+                        <h3>Motoristas com mais paradas fora de rota</h3>
+                        <p class="card-description">Total de registros no recorte selecionado. Respondidas também entram no total. Vínculo de motorista segue a mesma associação por O.S. do detalhamento abaixo.</p>
+                    </div></div>
+                    <p id="routeStopDriverMissing" role="status"></p>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Posição</th><th>Motorista</th><th>Paradas</th><th>Respondidas</th><th>Não respondidas</th></tr></thead>
+                        <tbody id="routeStopDriverRanking"></tbody>
+                    </table></div>
+                </article>
+                <div class="content-grid two-cols">
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">PARADAS POR FISCAL</span>
+                                <h3>Fiscais da operação com mais registros</h3>
+                            </div>
+                        </div>
+                        <div class="bar-list" id="routeStopFiscalBars"></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">MOTIVOS INFORMADOS</span>
+                                <h3>Principais justificativas e ocorrências</h3>
+                            </div>
+                        </div>
+                        <div class="bar-list" id="routeStopReasonBars"></div>
+                    </article>
+                </div>
+                <div class="route-ranking-grid">
+                    <article class="panel-card route-ranking-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">RANKING DE VOLUME</span>
+                                <h3>Fiscais com mais paradas</h3>
+                                <p class="card-description">Ordenado pelo total de paradas fora de rota registradas.</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap compact-ranking">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Posição</th>
+                                        <th>Fiscal da operação</th>
+                                        <th>Paradas</th>
+                                        <th>Com justificativa</th>
+                                        <th>Com ocorrência</th>
+                                        <th>Respondidas</th>
+                                        <th>Pendentes</th>
+                                        <th>Taxa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routeStopMostTable"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="panel-card route-ranking-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">RANKING DE RESPOSTAS</span>
+                                <h3>Fiscais com mais respostas</h3>
+                                <p class="card-description">Ordenado pela quantidade de respostas preenchidas.</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap compact-ranking">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Posição</th>
+                                        <th>Fiscal da operação</th>
+                                        <th>Respondidas</th>
+                                        <th>Com justificativa</th>
+                                        <th>Com ocorrência</th>
+                                        <th>Paradas</th>
+                                        <th>Pendentes</th>
+                                        <th>Taxa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routeStopAnsweredTable"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="panel-card route-ranking-card">
+                        <div class="card-heading">
+                            <div><span class="eyebrow dark">RANKING DE PENDÊNCIAS</span>
+                                <h3>Fiscais com mais paradas pendentes</h3>
+                                <p class="card-description">Ordenado pelas paradas sem resposta do fiscal.</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap compact-ranking">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Posição</th>
+                                        <th>Fiscal da operação</th>
+                                        <th>Pendentes</th>
+                                        <th>Com justificativa</th>
+                                        <th>Com ocorrência</th>
+                                        <th>Paradas</th>
+                                        <th>Respondidas</th>
+                                        <th>Taxa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routeStopPendingTable"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                </div>
+                <article class="panel-card response-ranking-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="eyebrow dark">ANÁLISE DAS RESPOSTAS DOS FISCAIS</span>
+                            <h3>Padrões de justificativas, ocorrências e respostas</h3>
+                            <p class="card-description">Clique em um fiscal para abrir o painel analítico. Os textos são
+                                agrupados para mostrar rapidamente o que mais está sendo respondido.</p>
+                        </div>
+                    </div>
+                    <div class="fiscal-analysis-tools">
+                        <label>
+                            Pesquisar nas respostas
+                            <input id="routeStopResponseSearch" placeholder="Ex.: intervalo, garagem, celular..."
+                                type="search" />
+                        </label>
+                        <div class="fiscal-compare-controls">
+                            <label>Comparar fiscal 1<select id="routeStopCompareA"></select></label>
+                            <label>Comparar fiscal 2<select id="routeStopCompareB"></select></label>
+                        </div>
+                    </div>
+                    <div class="response-search-summary hidden" id="routeStopSearchSummary"></div>
+                    <div class="fiscal-comparison" id="routeStopFiscalComparison"></div>
+                    <div class="response-ranking-list" id="routeStopResponseRanking"></div>
+                </article>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">AUDITORIA DAS RESPOSTAS</span>
+                            <h3>Paradas fora de rota respondidas e não respondidas</h3>
+                            <p class="card-description">Entra somente o status PARADA FORA DE ROTA. Havendo conteúdo em
+                                RESPOSTAS DO
+                                FISCAL, a parada é classificada como respondida.</p>
+                        </div>
+                        <button class="secondary-btn" data-export="routeStops">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>O.S.</th>
+                                    <th>Motorista</th>
+                                    <th>Placa</th>
+                                    <th>Turno</th>
+                                    <th>Fiscal da operação</th>
+                                    <th>Fiscal do contratante</th>
+                                    <th>Endereço</th>
+                                    <th>Justificativa</th>
+                                    <th>Ocorrência</th>
+                                    <th>Resposta do fiscal</th>
+                                    <th>Status da parada</th>
+                                </tr>
+                            </thead>
+                            <tbody id="routeStopTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section class="tab-panel" id="missingPlugPanel">
+                <div class="kpi-grid" id="missingPlugKpis"></div>
+                <article class="panel-card">
+                    <div class="card-heading">
+                        <div><span class="eyebrow dark">QUALIDADE DO PREENCHIMENTO</span>
+                            <h3>Registros sem SIM ou NÃO no uso do PLUG</h3>
+                            <p class="card-description">Aqui entram campos vazios e qualquer valor diferente de SIM ou
+                                NÃO. Eles não
+                                são tratados automaticamente como não uso.</p>
+                        </div>
+                        <button class="secondary-btn" data-export="missingPlug">Exportar CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>O.S.</th>
+                                    <th>Motorista</th>
+                                    <th>Placa</th>
+                                    <th>Turno</th>
+                                    <th>Rota</th>
+                                    <th>Valor encontrado</th>
+                                    <th>Erro / motivo</th>
+                                    <th>Peso líquido</th>
+                                </tr>
+                            </thead>
+                            <tbody id="missingPlugTable"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+        </section>
+    </main>
+    <div class="toast" id="toast"></div>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+    <script src="../shared/drive-config.js"></script>
+    <script src="../shared/data-engine.js?v=8.3.6"></script>
+    <script src="../shared/drive-loader.js"></script>
+    <script src="../shared/loading-experience.js"></script>
+    <script src="script.js?v=8.3.6"></script>
+      <div aria-labelledby="loadingTitle" aria-live="polite" aria-modal="true" class="loading-overlay hidden" id="loadingOverlay" role="dialog">
+    <div class="loading-modal">
+      <div class="loading-shell">
+        <section class="loading-copy">
+          <div class="loading-copy-head">
+            <div aria-hidden="true" class="loading-spinner"></div>
+            <div>
+              <span class="eyebrow dark" id="loadingEyebrow">PROCESSANDO DADOS</span>
+              <h2 id="loadingTitle">Carregando sua planilha...</h2>
+            </div>
+          </div>
+          <p id="loadingMessage">Esse processo pode demorar um pouco, dependendo do tamanho do arquivo.</p>
+          <div aria-hidden="true" class="loading-progress"><span id="loadingProgressBar"></span></div>
+          <div class="loading-system-note"><span id="loadingHint">Organizando o caos. Só um instante.</span></div>
+          <div class="loading-steps" id="dataLoadingSteps">
+            <div class="loading-step active" id="loadingStepFile"><span>1</span><b class="loading-step-label">Lendo arquivo</b></div>
+            <div class="loading-step" id="loadingStepPeso"><span>2</span><b class="loading-step-label">PESO_DIARIO</b></div>
+            <div class="loading-step" id="loadingStepRevisao"><span>3</span><b class="loading-step-label">REVISÃO_VIAGENS</b></div>
+            <div class="loading-step" id="loadingStepIndicators"><span>4</span><b class="loading-step-label">Indicadores</b></div>
+          </div>
+          
+          <small class="loading-footnote" id="loadingFooter">Pode deixar aberto. A Central termina o trabalho por aqui.</small>
+        </section>
+        <aside class="loading-visual" aria-hidden="true">
+          <div class="worker-scene">
+            <div class="worker-stage">CM</div></div>
+          <p class="worker-caption">Central de Monitoramento</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
