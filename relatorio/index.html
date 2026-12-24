@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Informações - Relatório O.S.</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="../shared/icone.svg" />
+</head>
+<body>
+  <a class="portal-home-link" href="../index.html" aria-label="Voltar à Central de Monitoramento">
+    <span aria-hidden="true">←</span> Central de Monitoramento
+  </a>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow">Demonstração • Monitoramento</span>
+        <h1>Gerador de Informações do Relatório</h1>
+        <p>Abra o exemplo de 04/12/2026 ou selecione uma planilha e uma data para gerar o Word.</p>
+      </div>
+      <div class="hero-card">
+        <strong>Automação local</strong>
+        <span>Excel → Relatório</span>
+      </div>
+    </section>
+
+    <section class="panel upload-panel">
+      <div class="grid">
+        <label class="field">
+          <span>Planilha Excel</span>
+          <input type="file" id="arquivoExcel" accept=".xlsx,.xls" />
+        </label>
+
+        <label class="field">
+          <span>Data do relatório</span>
+          <input type="date" id="dataRelatorio" />
+        </label>
+      </div>
+
+
+
+      <div class="report-fields">
+        <label class="field">
+          <span>Contrato</span>
+          <input type="text" id="contratoRelatorio" value="VOLUMOSOS" />
+        </label>
+        <label class="field">
+          <span>Gerente</span>
+          <input type="text" id="gerenteRelatorio" value="Gestão" />
+        </label>
+        <label class="field">
+          <span>Nº</span>
+          <input type="text" id="numeroRelatorio" placeholder="Nº do relatório" />
+        </label>
+        <label class="field">
+          <span>Encarregado/Fiscal</span>
+          <input type="text" id="encarregadoRelatorio" placeholder="Nome do fiscal" />
+        </label>
+        <label class="field">
+          <span>Monitor</span>
+          <input type="text" id="monitorRelatorio" placeholder="Nome do monitor" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="exemplo">Usar exemplo</button>
+        <button id="btnGerar">Gerar informações</button>
+        <button id="btnCopiarTudo" class="btn-green" disabled>Copiar tudo</button>
+        <button id="btnCopiarOS" class="btn-dark" disabled>Copiar O.S. distribuídas</button>
+        <button id="btnCopiarItens" class="btn-dark" disabled>Copiar tabela de itens</button>
+        <button id="btnCopiarSemFoto" class="btn-dark" disabled>Copiar O.S. sem foto</button>
+        <button id="btnCopiarSemPlug" class="btn-dark" disabled>Copiar não usaram PLUG</button>
+        <button id="btnCopiarPlugParcial" class="btn-dark" disabled>Copiar parcialmente no PLUG</button>
+        <button id="btnGerarWord" class="btn-green" disabled>Gerar Word preenchido</button>
+        <button id="btnLimpar" class="btn-light">Limpar</button>
+      </div>
+
+      <p id="status" class="status">Aguardando planilha...</p>
+    </section>
+
+    <section class="summary-grid">
+      <div class="metric">
+        <span>Veículos</span>
+        <strong id="mVeiculos">-</strong>
+      </div>
+      <div class="metric">
+        <span>O.S. distribuídas</span>
+        <strong id="mOS">-</strong>
+      </div>
+      <div class="metric">
+        <span>Itens previstos</span>
+        <strong id="mPrevistos">-</strong>
+      </div>
+      <div class="metric danger">
+        <span>Não coletados</span>
+        <strong id="mNao">-</strong>
+      </div>
+      <div class="metric warning">
+        <span>O.S. sem foto</span>
+        <strong id="mSemFoto">-</strong>
+      </div>
+      <div class="metric warning">
+        <span>Não usaram PLUG</span>
+        <strong id="mSemPlug">-</strong>
+      </div>
+      <div class="metric warning">
+        <span>Parcialmente no PLUG</span>
+        <strong id="mPlugParcial">-</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <div>
+          <h2>O.S. Distribuídas</h2>
+          <p>Clique no botão acima para copiar em coluna e colar direto no Word.</p>
+        </div>
+      </div>
+      <div class="chips" id="listaOS">
+        <span class="empty">Aguardando geração...</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <div>
+          <h2>Itens previstos e não realizados</h2>
+          <p>Formato pronto para colar na tabela: O.S. / Itens previstos / Não realizados.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tabelaItens">
+          <thead>
+            <tr>
+              <th>O.S.</th>
+              <th>Itens previstos</th>
+              <th>Não realizados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="3">Aguardando geração...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <div>
+          <h2>O.S. sem foto de caçamba cheia</h2>
+          <p>Gerado automaticamente a partir de O.S. com “NÃO COLETADO SEM JUSTIFICATIVA”.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tabelaSemFoto">
+          <thead>
+            <tr>
+              <th>O.S.</th>
+              <th>Motorista</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="2">Aguardando geração...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <div>
+          <h2>O.S. executadas sem uso do PLUG</h2>
+          <p>Gerado quando a O.S. tem COLETADO com dados perdidos/sincronização e NÃO COLETADO SEM JUSTIFICATIVA, sem nenhum COLETADO normal.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tabelaSemPlug">
+          <thead>
+            <tr>
+              <th>O.S.</th>
+              <th>Motorista</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="2">Aguardando geração...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <div>
+          <h2>O.S. executadas parcialmente no PLUG</h2>
+          <p>Gerado quando a mesma O.S. tem COLETADO normal, COLETADO com dados perdidos/sincronização e NÃO COLETADO SEM JUSTIFICATIVA.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tabelaPlugParcial">
+          <thead>
+            <tr>
+              <th>O.S.</th>
+              <th>Motorista</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="2">Aguardando geração...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel resultado-card">
+      <h2>Texto completo</h2>
+      <pre id="resultado">As informações aparecerão aqui.</pre>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="../shared/data-engine.js?v=8.3.6"></script>
+  <script src="modelo-word.js"></script>
+  <script src="script.js?v=8.3.6"></script>
+</body>
+</html>
