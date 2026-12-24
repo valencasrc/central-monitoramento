@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Demonstração de monitoramento de coleta urbana com indicadores, mapas e informes por RPA." />
+  <title>Central de Monitoramento</title>
+  <link rel="stylesheet" href="portal.css" />
+  <link rel="icon" href="shared/icone.svg" />
+</head>
+
+<body>
+  <main class="portal-shell">
+    <header class="portal-header">
+      <div class="brand-mark" aria-hidden="true">CM</div>
+      <div>
+        <span class="eyebrow">DEMONSTRAÇÃO • MONITORAMENTO OPERACIONAL</span>
+        <h1>Central de Monitoramento</h1>
+        <p>Explore 126 viagens fictícias em seis regiões de coleta.</p>
+      </div>
+    </header>
+    <section class="example-panel" aria-label="Experimentar">
+      <div>
+        <strong>Da planilha ao informe diário</strong>
+        <p>Abra o dia 4 de dezembro, confira os agrupamentos e baixe um Excel por região.</p>
+      </div>
+      <div class="example-actions">
+        <a class="start" href="informes-rpa/?exemplo=1">Testar informes <span aria-hidden="true">→</span></a>
+        <a href="exemplos/planilha-geral.xlsx" download>Baixar amostra .xlsx</a>
+      </div>
+    </section>
+
+    <section class="module-grid" aria-label="Módulos disponíveis">
+      <a class="module-card report-card" href="relatorio/index.html">
+        <div class="module-icon" aria-hidden="true">▤</div>
+        <div class="module-copy">
+          <span class="module-tag">OPERAÇÃO DIÁRIA</span>
+          <h2>Relatório Diário</h2>
+          <p>Importe a planilha, selecione a data e gere o relatório Word preenchido.</p>
+          <span class="module-action">Acessar módulo <strong>→</strong></span>
+        </div>
+      </a>
+
+
+      <a class="module-card operation-card" href="operacao/index.html">
+        <div class="module-icon" aria-hidden="true">◫</div>
+        <div class="module-copy">
+          <span class="module-tag">OPERAÇÃO</span>
+          <h2>Dashboard da Operação</h2>
+          <p>Acompanhe uso do PLUG, ranking dos motoristas, produtividade e peso mensal.</p>
+          <span class="module-action">Acessar módulo <strong>→</strong></span>
+        </div>
+      </a>
+
+      <a class="module-card dashboard-card" href="dashboard/index.html">
+        <div class="module-icon" aria-hidden="true">▥</div>
+        <div class="module-copy">
+          <span class="module-tag">SUPERVISÃO</span>
+          <h2>Dashboard da Supervisão</h2>
+          <p>Analise o mês completo com indicadores, rankings, gráficos e auditorias.</p>
+          <span class="module-action">Acessar módulo <strong>→</strong></span>
+        </div>
+      </a>
+
+      <a class="module-card operation-card" href="mapa-operacional/index.html">
+        <div class="module-icon" aria-hidden="true">⌖</div>
+        <div class="module-copy">
+          <span class="module-tag">ANÁLISE GEOGRÁFICA</span>
+          <h2>Mapa Operacional</h2>
+          <p>Veja a operação por RPA e rua, localize desvios, paradas fora de rota, O.S. e motoristas no mapa de Recife.</p>
+          <span class="module-action">Acessar módulo <strong>→</strong></span>
+        </div>
+      </a>
+
+      <a class="module-card ranking-card" href="ranking-monitores/index.html">
+        <div class="module-icon" aria-hidden="true">★</div>
+        <div class="module-copy">
+          <span class="module-tag">SUPERVISÃO • QUALIDADE</span>
+          <h2>Performance dos Monitores</h2>
+          <p>Acompanhe ranking mensal, evolução, pontuação e principais causas de perda de desempenho.</p>
+          <span class="module-action">Acessar módulo <strong>→</strong></span>
+        </div>
+      </a>
+
+      <a class="module-card award-card" href="premiacao-residuos/index.html">
+        <div class="module-icon" aria-hidden="true">R$</div>
+        <div class="module-copy">
+          <span class="module-tag">GESTÃO • PREMIAÇÃO</span>
+          <h2>Premiação de Resíduos</h2>
+          <p>Apure execução, uso do PLUG e assiduidade e gere a planilha de premiação do mês.</p>
+          <span class="module-action">Acessar módulo <strong>→</strong></span>
+        </div>
+      </a>
+
+      <a class="module-card informe-card" href="informes-rpa/index.html">
+        <div class="module-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="35" height="35" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 12h8m-8 4h8M11 12v7"/></svg>
+        </div>
+        <div class="module-copy">
+          <span class="module-tag">SUPERVISÃO • COLETA MANUAL</span>
+          <h2>Informes por RPA</h2>
+          <p>Revise as ocorrências do dia e gere os informes de volumosos em Excel, por região ou em um único ZIP.</p>
+          <span class="module-action">Acessar módulo <strong>→</strong></span>
+        </div>
+      </a>
+
+    </section>
+
+    <section class="privacy-note">
+      <span aria-hidden="true">✓</span>
+      <div>
+        <strong>Processamento local</strong>
+        <p>Use a amostra ou planilhas sem dados pessoais. O mapa só envia nomes de ruas ao serviço de localização se você confirmar.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Central de Monitoramento • <a href="https://github.com/valencasrc/central-monitoramento">Código no GitHub</a></footer>
+</body>
+
+</html>
