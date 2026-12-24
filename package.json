@@ -1,0 +1,10 @@
+{
+  "name": "central-monitoramento",
+  "version": "8.4.1-demo.1",
+  "private": true,
+  "description": "Painéis de coleta urbana e geração de relatórios no navegador",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": { "node": ">=20" }
+}
